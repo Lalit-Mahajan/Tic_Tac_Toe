@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Tic Tac Toe</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body class="modern-tic-tac-toe">
+
+  <header class="top-bar">
+    <h1>Modern Tic Tac Toe</h1>
+    <nav>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('computer_mode') }}">Vs Computer</a>
+      <a href="{{ url_for('play_online') }}">Play Online</a>
+      <a href="{{ url_for('about_page') }}">About</a>
+    </nav>
+  </header>
+
+  <main class="game-container">
+
+    <section class="player-panel left">
+      <h2>Player 1 ({{ player1 }})</h2>
+      <p>Wins: {{ wins["X"] }}</p>
+      <p>Losses: {{ losses["X"] }}</p>
+      <p>Draw: {{ draws["X"] }}</p>
+    </section>
+
+    <div class="board">
+      {% for r in range(3) %}
+      <div class="row">
+        {% for c in range(3) %}
+        <form action="{{ url_for('move') }}" method="POST" style="display:inline;">
+          <input type="hidden" name="row" value="{{ r }}">
+          <input type="hidden" name="col" value="{{ c }}">
+          <button class="cell {% if board[r][c]=='X' %}x-cell{% elif board[r][c]=='O' %}o-cell{% endif %}" {% if
+            board[r][c] !=" " or winner %}disabled{% endif %}>
+            {{ board[r][c] }}
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+
+
+    <section class="player-panel right">
+      <h2>Player 2 ({{ player2 }})</h2>
+      <p>Wins: {{ wins["O"] }}</p>
+      <p>Losses: {{ losses["O"] }}</p>
+      <p>Draw: {{ draws["O"] }}</p>
+    </section>
+
+  </main>
+
+  {% if winner %}
+  <div id="winner-card" class="winner-card {% if winner == 'Draw' %}draw{% endif %}">
+    <div class="trophy">🏆</div>
+    <h2>
+      {% if winner == "Draw" %}
+      It's a Draw!
+      {% else %}
+      🎉 {{ winner }} Wins! 🎉
+      {% endif %}
+    </h2>
+    <a href="{{ url_for('restart') }}" class="btn new-game">New Game</a>
+    <a href="{{ url_for('reset_all') }}" class="btn invite-friend">Reset Scores</a>
+  </div>
+  {% endif %}
+
+  <!-- 🔊 SOUND ONLY FOR OFFLINE MODE -->
+  {% if winner %}
+  <audio autoplay>
+    <source src="{{ url_for('static', filename='victory.mp3') }}" type="audio/mpeg">
+  </audio>
+  {% endif %}
+
+
+
+  <!-- 🔽 GLOBAL CONTROLS (ALWAYS VISIBLE) -->
+  <div class="controls">
+    <button class="btn new-game" onclick="location.href='{{ url_for('restart') }}'">
+      New Game
+    </button>
+
+    <button class="btn invite-friend">
+      Invite Friend
+    </button>
+  </div>
+
+  <script>
+    function makeMove(r, c) {
+      fetch("/move_ajax", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ row: r, col: c })
+      })
+        .then(res => res.json())
+        .then(data => {
+          // ✅ ALWAYS reload so Jinja can show WIN / DRAW card
+          window.location.href = "/game";
+        });
+    }
+  </script>
+
+
+</body>
+
+</html>
